@@ -24,8 +24,8 @@
 <section class="card">
   <label for="plate">確認車號（可手動修正）</label>
   <input id="plate" placeholder="例如 BLG-7823" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
-  <p class="sub">快速模式在兩次高信心一致時鎖定；如辨識有誤，切換穩定模式或手動修正。若 OCR 無法辨識，可直接輸入。此測試頁尚未連接原本 GAS 車輛資料庫。</p>
-  <div class="buttons"><button id="copy" type="button">複製車號</button><button id="return" class="secondary" type="button" hidden>返回檢查系統</button></div>
+  <p class="sub">快速模式在兩次高信心一致時鎖定；如辨識有誤，切換穩定模式或手動修正。若 OCR 無法辨識，可直接輸入。從檢查系統開啟時會把車號傳回原頁，由 GAS 依分公司驗證並查詢；單獨開啟時可複製車號。</p>
+  <div class="buttons"><button id="send" type="button" hidden>確認並送回檢查系統</button><button id="copy" type="button">複製車號</button><button id="return" class="secondary" type="button" hidden>返回檢查系統</button></div><p id="bridgeTip" class="sub" hidden>辨識鎖定後自動嘗試傳回檢查卡片；若無法切換回原頁面，請按「確認並送回」或「複製車號」。</p>
 </section>
 <div class="warn">影像只在此裝置的瀏覽器進行 OCR，不會由本程式上傳到 GitHub。首次啟動需網路載入 OCR 元件；若車牌反光、晃動或字太小，請放慢移動並靠近。此公開網頁不得填入員工資料、GAS 管理憑證或資料庫祕密。</div>
 </main>
@@ -38,6 +38,28 @@ const WINDOW_MS=5000,SCAN_INTERVAL=60;
 let media=null,worker=null,active=false,processing=false,locked=false,timer=0,session=0;
 let observations=[],startedAt=0,misses=0;
 const mode=()=>$('mode').value;
+const bridgeParams=new URLSearchParams(location.search);
+const bridgeNonce=bridgeParams.get('scan_nonce')||'';
+const bridgeOrigin=bridgeParams.get('target_origin')||'';
+const bridgeAllowed=bridgeNonce.length>=12&&bridgeNonce.length<=140&&/^https:\/\//.test(bridgeOrigin)&&(()=>{try{const h=new URL(bridgeOrigin).hostname;return h==='script.google.com'||h==='googleusercontent.com'||h.endsWith('.googleusercontent.com')}catch{return false}})();
+let lastSentPlate='',autoSent=false;
+if(bridgeAllowed){$('send').hidden=false;$('bridgeTip').hidden=false;}
+function transmitPlate(){
+ const plate=normalize($('plate').value);
+ if(!plate){status('請先辨識或輸入車號');return false}
+ if(!bridgeAllowed){status('目前不是從檢查系統開啟，請使用複製車號功能。');return false}
+ if(!window.opener||window.opener.closed){status('原檢查頁無法接收結果，請複製車號後回原頁手動搜尋。');return false}
+ try{
+  window.opener.postMessage({type:'LBA_PLATE_SCANNED',nonce:bridgeNonce,plate},bridgeOrigin);
+  lastSentPlate=plate;
+  status('已將車號 '+plate+' 送回原檢查頁。請切換回原分頁檢查。');
+  $('return').hidden=false;
+  return true;
+ }catch(e){status('無法傳回：'+(e.message||String(e))+'。請複製車號手動搜尋。');return false}
+}
+$('send').addEventListener('click',transmitPlate);
+$('return').addEventListener('click',()=>{if(window.opener&&!window.opener.closed){window.opener.focus();window.close()}else status('請切換回原本的檢查分頁。')});
+
 function status(t){$('status').textContent=t}
 function buttons(){ $('start').disabled=Boolean(media); $('stop').disabled=!media; $('resume').disabled=!media; }
 function normalize(raw){return String(raw||'').toUpperCase().replace(/[－–—]/g,'-').replace(/[^A-Z0-9-]/g,'').replace(/-+/g,'-')}
@@ -90,6 +112,7 @@ function lock(plate){
  $('plate').value=plate;
  $('locked').textContent='✓ 已鎖定：'+plate;$('locked').classList.add('show');$('camera').classList.add('locked');
  $('meterFill').style.width='100%';status('辨識已暫停。請核對車號，若不正確按「重新掃描」或手動修正。');buttons();
+ if(bridgeAllowed){autoSent=false;setTimeout(()=>{if(locked&&!autoSent&&normalize($('plate').value)===plate){autoSent=transmitPlate()}},900)}
 }
 function capture(){
  const vw=video.videoWidth,vh=video.videoHeight;const rect=$('camera').getBoundingClientRect();
@@ -178,7 +201,7 @@ $('resume').addEventListener('click',()=>{
  session++;clearTimeout(timer);clearEvidence();locked=false;active=true;
  status('重新辨識中：請將車牌置中。');buttons();scan(session);
 });
-$('plate').addEventListener('input',()=>{if(locked)status('已手動修改車號，請確認後再複製。')});
+$('plate').addEventListener('input',()=>{autoSent=true;if(locked)status('已手動修改車號，請按「確認並送回檢查系統」或複製車號。')});
 $('copy').addEventListener('click',async()=>{
  const p=normalize($('plate').value);if(!p){status('請先辨識或手動輸入車號。');return}
  $('plate').value=p;
