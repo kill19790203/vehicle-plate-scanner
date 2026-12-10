@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>立保保全｜車牌即時辨識（快速穩定版）</title>
+<title>立保保全｜車牌即時辨識（V4 極速／穩定雙模式）</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#163348}header{background:#163d55;color:#fff;padding:17px 16px;font-size:19px;font-weight:750}.wrap{max-width:620px;margin:auto;padding:14px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #122c4019}.sub{font-size:13px;line-height:1.7;color:#526c7e}.camera{background:#0b1923;position:relative;overflow:hidden;border-radius:12px;aspect-ratio:4/3;display:grid;place-items:center;color:#b0c5d1}.camera video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.frame{pointer-events:none;position:absolute;left:5%;width:90%;top:30%;height:40%;border:3px solid #34d399;border-radius:12px;box-shadow:0 0 0 999px #0004}.camera.locked .frame{border-color:#facc15}.hint{position:relative;z-index:1;background:#071621a9;padding:7px 10px;border-radius:8px;font-size:14px}.camera video:not([hidden])~.hint{display:none}.buttons{display:flex;gap:9px;flex-wrap:wrap}button{font-size:15px;border:0;border-radius:9px;padding:11px 15px;background:#19688a;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e5edf2;color:#153a53}button:disabled{opacity:.43;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #47a3d8;outline-offset:2px}label{font-weight:700;font-size:14px}input{width:100%;margin-top:8px;padding:12px;font-size:20px;border:1px solid #bfd0db;border-radius:9px;text-transform:uppercase;letter-spacing:1px}#status{font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:22px}#locked{display:none;font-size:25px;font-weight:800;letter-spacing:1.3px;color:#116448;margin:10px 0}#locked.show{display:block}.warn{font-size:12px;line-height:1.6;color:#865400;background:#fff6df;padding:10px;border-radius:9px}canvas{display:none}.meter{height:7px;border-radius:99px;background:#e7edf2;overflow:hidden;margin:10px 0}.meter>div{height:100%;width:0;background:#1b9c77;transition:width .2s}small{color:#587184}
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#163348}header{background:#163d55;color:#fff;padding:17px 16px;font-size:19px;font-weight:750}.wrap{max-width:620px;margin:auto;padding:14px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #122c4019}.sub{font-size:13px;line-height:1.7;color:#526c7e}.camera{background:#0b1923;position:relative;overflow:hidden;border-radius:12px;aspect-ratio:4/3;display:grid;place-items:center;color:#b0c5d1}.camera video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.frame{pointer-events:none;position:absolute;left:5%;width:90%;top:30%;height:40%;border:3px solid #34d399;border-radius:12px;box-shadow:0 0 0 999px #0004}.camera.locked .frame{border-color:#facc15}.hint{position:relative;z-index:1;background:#071621a9;padding:7px 10px;border-radius:8px;font-size:14px}.camera video:not([hidden])~.hint{display:none}.buttons{display:flex;gap:9px;flex-wrap:wrap}button{font-size:15px;border:0;border-radius:9px;padding:11px 15px;background:#19688a;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e5edf2;color:#153a53}button:disabled{opacity:.43;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #47a3d8;outline-offset:2px}label{font-weight:700;font-size:14px}input{width:100%;margin-top:8px;padding:12px;font-size:20px;border:1px solid #bfd0db;border-radius:9px;text-transform:uppercase;letter-spacing:1px}#status{font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:22px}#locked{display:none;font-size:25px;font-weight:800;letter-spacing:1.3px;color:#116448;margin:10px 0}#locked.show{display:block}.warn{font-size:12px;line-height:1.6;color:#865400;background:#fff6df;padding:10px;border-radius:9px}canvas{display:none}.modebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.modebar label{font-size:14px}.modebar select{flex:1;min-width:150px;padding:9px;border:1px solid #bfd0db;border-radius:8px;background:#fff;font-size:15px}.meter{height:7px;border-radius:99px;background:#e7edf2;overflow:hidden;margin:10px 0}.meter>div{height:100%;width:0;background:#1b9c77;transition:width .2s}small{color:#587184}
 </style>
 </head>
 <body>
 <header>立保保全｜車牌即時辨識</header>
 <main class="wrap">
-<section class="card"><div class="sub">將手機後鏡頭對準車牌中央，無須拍照。快速辨識版：縮短掃描間隔、優化車牌文字辨識，連續結果穩定後自動鎖定。未確認前不會自動填入車號。</div></section>
+<section class="card"><div class="sub">將手機後鏡頭對準車牌中央，無須拍照。V4 速度優化：減少辨識影像負載，提供快速／穩定兩種鎖定模式。只有確認結果後才會帶入車號。</div></section>
 <section class="card">
   <div class="camera" id="camera"><video id="video" autoplay muted playsinline hidden></video><span class="hint" id="placeholder">按「啟動相機」開始掃描</span><div class="frame"></div></div>
   <canvas id="canvas"></canvas>
+  <div class="modebar"><label for="mode">辨識模式</label><select id="mode"><option value="fast">快速模式（建議先試）</option><option value="stable">穩定模式（降低誤判）</option></select></div>
   <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
   <p id="status" role="status" aria-live="polite">尚未啟動。</p>
   <p id="locked" aria-live="polite"></p>
@@ -23,7 +24,7 @@
 <section class="card">
   <label for="plate">確認車號（可手動修正）</label>
   <input id="plate" placeholder="例如 BLG-7823" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
-  <p class="sub">掃描鎖定後才會自動帶入。若 OCR 無法辨識，可直接輸入。此測試頁尚未連接原本 GAS 車輛資料庫。</p>
+  <p class="sub">快速模式在兩次高信心一致時鎖定；如辨識有誤，切換穩定模式或手動修正。若 OCR 無法辨識，可直接輸入。此測試頁尚未連接原本 GAS 車輛資料庫。</p>
   <div class="buttons"><button id="copy" type="button">複製車號</button><button id="return" class="secondary" type="button" hidden>返回檢查系統</button></div>
 </section>
 <div class="warn">影像只在此裝置的瀏覽器進行 OCR，不會由本程式上傳到 GitHub。首次啟動需網路載入 OCR 元件；若車牌反光、晃動或字太小，請放慢移動並靠近。此公開網頁不得填入員工資料、GAS 管理憑證或資料庫祕密。</div>
@@ -33,9 +34,10 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
-const MIN_CONFIRM=3,MAX_WINDOW=5,WINDOW_MS=7000,SCAN_INTERVAL=160;
+const WINDOW_MS=5000,SCAN_INTERVAL=60;
 let media=null,worker=null,active=false,processing=false,locked=false,timer=0,session=0;
-let observations=[],startedAt=0;
+let observations=[],startedAt=0,misses=0;
+const mode=()=>$('mode').value;
 function status(t){$('status').textContent=t}
 function buttons(){ $('start').disabled=Boolean(media); $('stop').disabled=!media; $('resume').disabled=!media; }
 function normalize(raw){return String(raw||'').toUpperCase().replace(/[－–—]/g,'-').replace(/[^A-Z0-9-]/g,'').replace(/-+/g,'-')}
@@ -66,17 +68,22 @@ function candidates(text){
  }
  return [...new Set(found)];
 }
-function clearEvidence(){observations=[];startedAt=Date.now();$('meterFill').style.width='0%';$('locked').classList.remove('show');$('camera').classList.remove('locked')}
-function vote(plate){
- const now=Date.now();observations=observations.filter(x=>now-x.time<=WINDOW_MS);
- // 一個影格最多只能投一票。無結果也保留空票，降低雜訊偶然湊足次數的風險。
- observations.push({plate:plate||'',time:now});if(observations.length>MAX_WINDOW)observations.shift();
+function clearEvidence(){observations=[];misses=0;startedAt=Date.now();$('meterFill').style.width='0%';$('locked').classList.remove('show');$('camera').classList.remove('locked')}
+function vote(plate,confidence){
+ const now=Date.now(),fast=mode()==='fast',minConfirm=fast?2:3,maxWindow=fast?4:5;
+ observations=observations.filter(x=>now-x.time<=WINDOW_MS);
+ observations.push({plate:plate||'',time:now,confidence:Number(confidence)||0});
+ if(observations.length>maxWindow)observations.shift();
  const tally={};for(const x of observations)if(x.plate)tally[x.plate]=(tally[x.plate]||0)+1;
  const rank=Object.entries(tally).sort((a,b)=>b[1]-a[1]);const best=rank[0]||['',0];
- $('meterFill').style.width=(Math.min(100,best[1]/MIN_CONFIRM*100))+'%';
- // 只有同一字串出現至少三次，且領先第二名兩票以上才接受。
- if(best[1]>=MIN_CONFIRM && best[1]-(rank[1]?.[1]||0)>=2 && now-startedAt>=650){lock(best[0]);return}
- status(best[1] ? `辨識核對中：穩定度 ${best[1]}/${MIN_CONFIRM}（英文字母確認前不顯示）` : '辨識中：請將車牌置中、保持穩定。');
+ const recent=observations.slice(-2);
+ const consecutive=recent.length===2&&recent.every(x=>x.plate===best[0])&&best[0];
+ const strong=consecutive&&recent.every(x=>x.confidence>=75);
+ $('meterFill').style.width=(Math.min(100,best[1]/minConfirm*100))+'%';
+ // 快速：兩次連續且高信心才鎖定；信心不足，仍需三次一致。穩定：三次一致。
+ const sufficient=fast?(strong&&best[1]>=2 || best[1]>=3&&consecutive):best[1]>=3&&consecutive;
+ if(sufficient&&best[1]-(rank[1]?.[1]||0)>=1&&now-startedAt>=350){lock(best[0]);return}
+ status(best[1]?`辨識核對中：${best[1]}/${minConfirm}${fast&&best[1]===2&&!strong?'（信心不足，繼續確認）':''}`:'辨識中：請將車牌置中、保持穩定。');
 }
 function lock(plate){
  locked=true;active=false;clearTimeout(timer);
@@ -94,7 +101,9 @@ function capture(){
  const sx=Math.max(0,(bx+offX)/scale),sy=Math.max(0,(by+offY)/scale);
  const sw=Math.min(vw-sx,bw/scale),sh=Math.min(vh-sy,bh/scale);
  if(sw<=0||sh<=0)return false;
- canvas.width=900;canvas.height=Math.max(120,Math.round(900*sh/sw));
+ // 預設以較小影像辨識減少 OCR 運算；反覆失敗時提高解析度再試。
+ const target=misses>=3?1050:700;
+ canvas.width=target;canvas.height=Math.max(110,Math.round(target*sh/sw));
  ctx.filter='grayscale(1) contrast(1.6)';ctx.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);ctx.filter='none';
  return true;
 }
@@ -104,10 +113,21 @@ async function scan(id){
  try{
   if(video.readyState>=2 && capture()){
    const out=await worker.recognize(canvas);
-   if(id===session&&active&&!locked){const ps=candidates(out?.data?.text||'');vote(ps.length===1?ps[0]:'');}
+   if(id===session&&active&&!locked){const ps=candidates(out?.data?.text||'');misses=ps.length===1?0:misses+1;vote(ps.length===1?ps[0]:'',out?.data?.confidence);}
   }
  }catch(e){if(id===session&&active)status('辨識引擎發生問題：'+(e?.message||String(e)))}
  finally{processing=false;if(id===session&&active&&!locked)timer=setTimeout(()=>scan(id),SCAN_INTERVAL)}
+}
+let pendingOCR=null;
+function prepareOCR(){
+ if(worker)return Promise.resolve(worker);
+ if(!pendingOCR)pendingOCR=(async()=>{
+  if(!window.Tesseract)throw Error('無法載入 OCR 元件，請確認網路。');
+  const w=await Tesseract.createWorker('eng',1,{logger:()=>{}});
+  await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',preserve_interword_spaces:'1',tessedit_pageseg_mode:'7'});
+  return w;
+ })().catch(e=>{pendingOCR=null;throw e});
+ return pendingOCR;
 }
 async function getCamera(){
  let error=null;
@@ -137,16 +157,20 @@ async function start(){
  const id=++session;
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw Error('請使用 HTTPS 網址及支援相機的 Chrome／Safari。');
-  status('正在啟動相機…');media=await getCamera();
+  status('正在啟動相機與辨識引擎…');
+  const cameraPromise=getCamera();
+  const ocrPromiseLocal=worker?Promise.resolve(worker):prepareOCR();
+  media=await cameraPromise;
   if(id!==session){media.getTracks().forEach(t=>t.stop());media=null;return}
   video.srcObject=media;video.hidden=false;await video.play();$('placeholder').hidden=true;buttons();
   status('正在載入辨識元件…');
   if(!window.Tesseract)throw Error('無法載入 OCR 元件，請確認網路。');
-  if(!worker){worker=await Tesseract.createWorker('eng',1,{logger:()=>{}});await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',preserve_interword_spaces:'1',tessedit_pageseg_mode:'7'});}
+  if(!worker){worker=await ocrPromiseLocal;}
   if(id!==session)return;
   clearEvidence();active=true;locked=false;status('開始掃描：請對準車牌，保持畫面穩定。');scan(id);
  }catch(e){halt();status('相機或 OCR 啟動失敗：'+explain(e))}
 }
+$('mode').addEventListener('change',()=>{clearEvidence();if(locked){locked=false;active=true;session++;scan(session)}status(mode()==='fast'?'快速模式：高信心連續兩次即可鎖定。':'穩定模式：需至少三次一致才鎖定。')});
 $('start').addEventListener('click',start);
 $('stop').addEventListener('click',()=>{halt();status('相機已停止。')});
 $('resume').addEventListener('click',()=>{
