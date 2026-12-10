@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>立保保全｜車牌即時辨識（穩定鎖定版）</title>
+<title>立保保全｜車牌即時辨識（快速穩定版）</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#163348}header{background:#163d55;color:#fff;padding:17px 16px;font-size:19px;font-weight:750}.wrap{max-width:620px;margin:auto;padding:14px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #122c4019}.sub{font-size:13px;line-height:1.7;color:#526c7e}.camera{background:#0b1923;position:relative;overflow:hidden;border-radius:12px;aspect-ratio:4/3;display:grid;place-items:center;color:#b0c5d1}.camera video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.frame{pointer-events:none;position:absolute;left:7%;width:86%;top:36%;height:28%;border:3px solid #34d399;border-radius:9px;box-shadow:0 0 0 999px #0004}.camera.locked .frame{border-color:#facc15}.hint{position:relative;z-index:1;background:#071621a9;padding:7px 10px;border-radius:8px;font-size:14px}.camera video:not([hidden])~.hint{display:none}.buttons{display:flex;gap:9px;flex-wrap:wrap}button{font-size:15px;border:0;border-radius:9px;padding:11px 15px;background:#19688a;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e5edf2;color:#153a53}button:disabled{opacity:.43;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #47a3d8;outline-offset:2px}label{font-weight:700;font-size:14px}input{width:100%;margin-top:8px;padding:12px;font-size:20px;border:1px solid #bfd0db;border-radius:9px;text-transform:uppercase;letter-spacing:1px}#status{font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:22px}#locked{display:none;font-size:25px;font-weight:800;letter-spacing:1.3px;color:#116448;margin:10px 0}#locked.show{display:block}.warn{font-size:12px;line-height:1.6;color:#865400;background:#fff6df;padding:10px;border-radius:9px}canvas{display:none}.meter{height:7px;border-radius:99px;background:#e7edf2;overflow:hidden;margin:10px 0}.meter>div{height:100%;width:0;background:#1b9c77;transition:width .2s}small{color:#587184}
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#163348}header{background:#163d55;color:#fff;padding:17px 16px;font-size:19px;font-weight:750}.wrap{max-width:620px;margin:auto;padding:14px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #122c4019}.sub{font-size:13px;line-height:1.7;color:#526c7e}.camera{background:#0b1923;position:relative;overflow:hidden;border-radius:12px;aspect-ratio:4/3;display:grid;place-items:center;color:#b0c5d1}.camera video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.frame{pointer-events:none;position:absolute;left:5%;width:90%;top:30%;height:40%;border:3px solid #34d399;border-radius:12px;box-shadow:0 0 0 999px #0004}.camera.locked .frame{border-color:#facc15}.hint{position:relative;z-index:1;background:#071621a9;padding:7px 10px;border-radius:8px;font-size:14px}.camera video:not([hidden])~.hint{display:none}.buttons{display:flex;gap:9px;flex-wrap:wrap}button{font-size:15px;border:0;border-radius:9px;padding:11px 15px;background:#19688a;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e5edf2;color:#153a53}button:disabled{opacity:.43;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #47a3d8;outline-offset:2px}label{font-weight:700;font-size:14px}input{width:100%;margin-top:8px;padding:12px;font-size:20px;border:1px solid #bfd0db;border-radius:9px;text-transform:uppercase;letter-spacing:1px}#status{font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:22px}#locked{display:none;font-size:25px;font-weight:800;letter-spacing:1.3px;color:#116448;margin:10px 0}#locked.show{display:block}.warn{font-size:12px;line-height:1.6;color:#865400;background:#fff6df;padding:10px;border-radius:9px}canvas{display:none}.meter{height:7px;border-radius:99px;background:#e7edf2;overflow:hidden;margin:10px 0}.meter>div{height:100%;width:0;background:#1b9c77;transition:width .2s}small{color:#587184}
 </style>
 </head>
 <body>
 <header>立保保全｜車牌即時辨識</header>
 <main class="wrap">
-<section class="card"><div class="sub">將手機後鏡頭對準車牌中央，無須拍照。新版不再顯示每次 OCR 跳動的英文字母，只有相同車號通過多次比對才鎖定。未確認前不會自動填入車號。</div></section>
+<section class="card"><div class="sub">將手機後鏡頭對準車牌中央，無須拍照。快速辨識版：縮短掃描間隔、優化車牌文字辨識，連續結果穩定後自動鎖定。未確認前不會自動填入車號。</div></section>
 <section class="card">
   <div class="camera" id="camera"><video id="video" autoplay muted playsinline hidden></video><span class="hint" id="placeholder">按「啟動相機」開始掃描</span><div class="frame"></div></div>
   <canvas id="canvas"></canvas>
@@ -33,7 +33,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
-const MIN_CONFIRM=4,MAX_WINDOW=7,WINDOW_MS=11000,SCAN_INTERVAL=1100;
+const MIN_CONFIRM=3,MAX_WINDOW=5,WINDOW_MS=7000,SCAN_INTERVAL=160;
 let media=null,worker=null,active=false,processing=false,locked=false,timer=0,session=0;
 let observations=[],startedAt=0;
 function status(t){$('status').textContent=t}
@@ -74,8 +74,8 @@ function vote(plate){
  const tally={};for(const x of observations)if(x.plate)tally[x.plate]=(tally[x.plate]||0)+1;
  const rank=Object.entries(tally).sort((a,b)=>b[1]-a[1]);const best=rank[0]||['',0];
  $('meterFill').style.width=(Math.min(100,best[1]/MIN_CONFIRM*100))+'%';
- // 只有同一字串出現至少四次，且領先第二名兩票以上才接受。
- if(best[1]>=MIN_CONFIRM && best[1]-(rank[1]?.[1]||0)>=2 && now-startedAt>=1800){lock(best[0]);return}
+ // 只有同一字串出現至少三次，且領先第二名兩票以上才接受。
+ if(best[1]>=MIN_CONFIRM && best[1]-(rank[1]?.[1]||0)>=2 && now-startedAt>=650){lock(best[0]);return}
  status(best[1] ? `辨識核對中：穩定度 ${best[1]}/${MIN_CONFIRM}（英文字母確認前不顯示）` : '辨識中：請將車牌置中、保持穩定。');
 }
 function lock(plate){
@@ -90,11 +90,11 @@ function capture(){
  // 依 object-fit:cover 將畫面上綠框換算為原始鏡頭像素範圍。
  const scale=Math.max(rect.width/vw,rect.height/vh);
  const offX=(vw*scale-rect.width)/2,offY=(vh*scale-rect.height)/2;
- const bx=rect.width*.07,by=rect.height*.36,bw=rect.width*.86,bh=rect.height*.28;
+ const bx=rect.width*.05,by=rect.height*.30,bw=rect.width*.90,bh=rect.height*.40;
  const sx=Math.max(0,(bx+offX)/scale),sy=Math.max(0,(by+offY)/scale);
  const sw=Math.min(vw-sx,bw/scale),sh=Math.min(vh-sy,bh/scale);
  if(sw<=0||sh<=0)return false;
- canvas.width=1100;canvas.height=Math.max(125,Math.round(1100*sh/sw));
+ canvas.width=900;canvas.height=Math.max(120,Math.round(900*sh/sw));
  ctx.filter='grayscale(1) contrast(1.6)';ctx.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);ctx.filter='none';
  return true;
 }
@@ -142,7 +142,7 @@ async function start(){
   video.srcObject=media;video.hidden=false;await video.play();$('placeholder').hidden=true;buttons();
   status('正在載入辨識元件…');
   if(!window.Tesseract)throw Error('無法載入 OCR 元件，請確認網路。');
-  if(!worker){worker=await Tesseract.createWorker('eng',1,{logger:()=>{}});await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',preserve_interword_spaces:'1'});}
+  if(!worker){worker=await Tesseract.createWorker('eng',1,{logger:()=>{}});await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',preserve_interword_spaces:'1',tessedit_pageseg_mode:'7'});}
   if(id!==session)return;
   clearEvidence();active=true;locked=false;status('開始掃描：請對準車牌，保持畫面穩定。');scan(id);
  }catch(e){halt();status('相機或 OCR 啟動失敗：'+explain(e))}
