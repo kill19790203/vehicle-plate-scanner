@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>立保保全｜車牌即時辨識（V7 自動定位與透視校正）</title>
+<title>立保保全｜車牌即時辨識（V8 穩定辨識與車籍候選確認）</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#163348}header{background:#163d55;color:#fff;padding:17px 16px;font-size:19px;font-weight:750}.wrap{max-width:620px;margin:auto;padding:14px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #122c4019}.sub{font-size:13px;line-height:1.7;color:#526c7e}.camera{background:#0b1923;position:relative;overflow:hidden;border-radius:12px;aspect-ratio:4/3;display:grid;place-items:center;color:#b0c5d1}.camera video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.frame{pointer-events:none;position:absolute;left:5%;width:90%;top:30%;height:40%;border:3px solid #34d399;border-radius:12px;box-shadow:0 0 0 999px #0004}.camera.locked .frame{border-color:#facc15}.hint{position:relative;z-index:1;background:#071621a9;padding:7px 10px;border-radius:8px;font-size:14px}.camera video:not([hidden])~.hint{display:none}.buttons{display:flex;gap:9px;flex-wrap:wrap}button{font-size:15px;border:0;border-radius:9px;padding:11px 15px;background:#19688a;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e5edf2;color:#153a53}button:disabled{opacity:.43;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #47a3d8;outline-offset:2px}label{font-weight:700;font-size:14px}input{width:100%;margin-top:8px;padding:12px;font-size:20px;border:1px solid #bfd0db;border-radius:9px;text-transform:uppercase;letter-spacing:1px}#status{font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:22px}#locked{display:none;font-size:25px;font-weight:800;letter-spacing:1.3px;color:#116448;margin:10px 0}#locked.show{display:block}.warn{font-size:12px;line-height:1.6;color:#865400;background:#fff6df;padding:10px;border-radius:9px}canvas{display:none}.camera .detected{pointer-events:none;position:absolute;border:3px solid #facc15;border-radius:7px;box-shadow:0 0 0 1px #10202a;z-index:2}.camera .detected[hidden]{display:none}.camera .frame{border-color:#44c8bf80;border-style:dashed;box-shadow:none}.camera.locked .detected{border-color:#34d399}.zoom-panel{display:flex;align-items:center;gap:9px;margin:11px 0;flex-wrap:wrap}.zoom-panel input{width:auto;flex:1;min-width:100px;margin:0;accent-color:#19688a}.zoom-panel button{padding:8px 10px}.zoom-panel[hidden]{display:none}.modebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.modebar label{font-size:14px}.modebar select{flex:1;min-width:150px;padding:9px;border:1px solid #bfd0db;border-radius:8px;background:#fff;font-size:15px}.meter{height:7px;border-radius:99px;background:#e7edf2;overflow:hidden;margin:10px 0}.meter>div{height:100%;width:0;background:#1b9c77;transition:width .2s}small{color:#587184}
+ .suggestions{margin-top:12px;padding:12px;border:1px solid #d4e2e9;border-radius:12px;background:#f8fbfc}.suggestions[hidden]{display:none}.suggestions strong{display:block;font-size:14px;color:#284b61;margin-bottom:8px}.suggestion-list{display:flex;gap:8px;flex-wrap:wrap}.suggestion-list button{background:#e2f3ee;color:#125841;border:1px solid #94d6c4;padding:8px 12px}.suggestion-list button:focus-visible{outline:3px solid #137c66}.quality{font-size:13px;margin:7px 0;color:#49667b}.quality.bad{color:#9b4a04}.bridge-label{font-size:13px;color:#49667b;margin-top:8px}
 </style>
 </head>
 <body>
 <header>立保保全｜車牌即時辨識</header>
 <main class="wrap">
-<section class="card"><div class="sub">將手機後鏡頭對準車牌中央，無須拍照。V7：嘗試在整個相機畫面自動找出車牌外框、校正斜角後辨識；定位不成功時自動使用中央區域 OCR。保留快速／穩定模式和 GAS 回傳。</div></section>
+<section class="card"><div class="sub">將手機後鏡頭對準車牌中央，無須拍照。V8：車牌定位＋影像品質過濾＋多影格投票；與目前檢查批次已建檔車號比對候選。辨識結果必須由人員確認後才送回檢查頁。</div></section>
 <section class="card">
   <div class="camera" id="camera"><video id="video" autoplay muted playsinline hidden></video><span class="hint" id="placeholder">按「啟動相機」開始掃描</span><div class="frame"></div><div class="detected" id="detected" hidden></div></div>
   <canvas id="canvas"></canvas><canvas id="detectorCanvas"></canvas><canvas id="plateCanvas"></canvas>
@@ -19,15 +20,15 @@
   <div class="zoom-panel" id="zoomPanel" hidden><label for="zoom">鏡頭變焦</label><input type="range" id="zoom" min="1" max="3" step="0.1" value="1"><strong id="zoomLabel">1.0×</strong><button id="zoomReset" class="secondary" type="button">重設</button></div>
   <div class="modebar"><label for="mode">辨識模式</label><select id="mode"><option value="fast">快速模式（建議先試）</option><option value="stable">穩定模式（降低誤判）</option></select></div>
   <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
-  <p id="status" role="status" aria-live="polite">尚未啟動。</p>
+  <p id="status" role="status" aria-live="polite">尚未啟動。</p><p id="quality" class="quality">等待鏡頭影像</p>
   <p id="locked" aria-live="polite"></p>
   <div class="buttons"><button id="start" type="button">啟動相機</button><button id="stop" type="button" class="secondary" disabled>停止</button><button id="resume" type="button" class="secondary" disabled>重新掃描</button></div>
 </section>
 <section class="card">
   <label for="plate">確認車號（可手動修正）</label>
   <input id="plate" placeholder="例如 BLG-7823" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
-  <p class="sub">快速模式需連續一致才鎖定；遇到遠距離或傾斜時會自動嘗試高清和角度補強。若辨識有誤，切換穩定模式或手動修正。若 OCR 無法辨識，可直接輸入。從檢查系統開啟時會把車號傳回原頁，由 GAS 依分公司驗證並查詢；單獨開啟時可複製車號。</p>
-  <div class="buttons"><button id="send" type="button" hidden>確認並送回檢查系統</button><button id="copy" type="button">複製車號</button><button id="return" class="secondary" type="button" hidden>返回檢查系統</button></div><p id="bridgeTip" class="sub" hidden>辨識鎖定後自動嘗試傳回檢查卡片；若無法切換回原頁面，請按「確認並送回」或「複製車號」。</p>
+  <p class="sub">連續辨識到一致結果後會暫停掃描，請確認車號。若與目前檢查批次的已建檔車號相近，會列出候選，但不會直接代替你確認。從檢查系統開啟時，按「確認並送回」才會傳回 GAS；單獨開啟可複製車號。</p><div id="suggestions" class="suggestions" hidden><strong id="suggestionTitle">目前批次車籍候選</strong><div class="suggestion-list" id="suggestionList"></div></div><p id="fleetStatus" class="bridge-label">未載入車籍時仍可正常辨識或手動輸入。</p>
+  <div class="buttons"><button id="send" type="button" hidden>確認並送回檢查系統</button><button id="copy" type="button">複製車號</button><button id="return" class="secondary" type="button" hidden>返回檢查系統</button></div><p id="bridgeTip" class="sub" hidden>辨識完成後請先核對，再按「確認並送回」。如果無法回到原頁，可複製車號。</p>
 </section>
 <div class="warn">影像只在此裝置的瀏覽器進行 OpenCV 影像處理與 OCR；本站不主動上傳相機畫面。首次啟動需網路載入 OCR 元件；若車牌反光、晃動或字太小，請放慢移動並靠近。此公開網頁不得填入員工資料、GAS 管理憑證或資料庫祕密。</div>
 </main>
@@ -40,7 +41,7 @@ const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFr
 const detectorCanvas=$('detectorCanvas'),detCtx=detectorCanvas.getContext('2d',{willReadFrequently:true});
 const plateCanvas=$('plateCanvas'),plateCtx=plateCanvas.getContext('2d',{willReadFrequently:true});
 let detectedStreak=0,detectorBusy=false,lastDetection=null;
-const WINDOW_MS=5500,SCAN_INTERVAL=95;
+const WINDOW_MS=6500,SCAN_INTERVAL=180;
 let media=null,worker=null,active=false,processing=false,locked=false,timer=0,session=0;
 let observations=[],startedAt=0,misses=0,scanCount=0,zoomTrack=null,zoomCaps=null;
 const mode=()=>$('mode').value;
@@ -48,8 +49,19 @@ const bridgeParams=new URLSearchParams(location.search);
 const bridgeNonce=bridgeParams.get('scan_nonce')||'';
 const bridgeOrigin=bridgeParams.get('target_origin')||'';
 const bridgeAllowed=bridgeNonce.length>=12&&bridgeNonce.length<=140&&/^https:\/\//.test(bridgeOrigin)&&(()=>{try{const h=new URL(bridgeOrigin).hostname;return h==='script.google.com'||h==='googleusercontent.com'||h.endsWith('.googleusercontent.com')}catch{return false}})();
-let lastSentPlate='',autoSent=false;
+let lastSentPlate='',autoSent=false,knownPlates=[],scanWindow=null,qualitySkips=0;
 if(bridgeAllowed){$('send').hidden=false;$('bridgeTip').hidden=false;}
+window.addEventListener('message',event=>{
+ if(!bridgeAllowed||event.origin!==bridgeOrigin||!window.opener||event.source!==window.opener)return;
+ const data=event.data;if(!data||data.type!=='LBA_SCANNER_PLATES'||data.nonce!==bridgeNonce)return;
+ // 僅保留本次批次的車牌文字，絕不儲存、上傳或放入網址。
+ if(!Array.isArray(data.plates))return;
+ knownPlates=[...new Set(data.plates.slice(0,1500).map(x=>normalize(x)).filter(x=>/^[A-Z0-9]{2,4}-[A-Z0-9]{3,5}$/.test(x)))];
+ $('fleetStatus').textContent=knownPlates.length?`已載入目前檢查批次 ${knownPlates.length} 個已建檔車號，用於本機候選比對。`:'本次批次尚無可比對車號，仍可辨識。';
+ updateSuggestions($('plate').value);
+});
+function requestKnownPlates(){if(!bridgeAllowed||!window.opener||window.opener.closed)return;try{window.opener.postMessage({type:'LBA_SCANNER_REQUEST_PLATES',nonce:bridgeNonce},bridgeOrigin)}catch{}}
+if(bridgeAllowed){requestKnownPlates();window.addEventListener('pageshow',requestKnownPlates);}
 function transmitPlate(){
  const plate=normalize($('plate').value);
  if(!plate){status('請先辨識或輸入車號');return false}
@@ -69,6 +81,16 @@ $('return').addEventListener('click',()=>{if(window.opener&&!window.opener.close
 function status(t){$('status').textContent=t}
 function buttons(){ $('start').disabled=Boolean(media); $('stop').disabled=!media; $('resume').disabled=!media; }
 function normalize(raw){return String(raw||'').toUpperCase().replace(/[－–—]/g,'-').replace(/[^A-Z0-9-]/g,'').replace(/-+/g,'-')}
+const ambiguity=new Set(['B8','8B','O0','0O','I1','1I','S5','5S','Z2','2Z','G6','6G','D0','0D','Q0','0Q']);
+function editDistance(a,b){if(a===b)return 0; if(Math.abs(a.length-b.length)>2)return 99;
+ let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++){const p=a[i-1]===b[j-1]?0:ambiguity.has(a[i-1]+b[j-1])?.32:1;next[j]=Math.min(next[j-1]+1,prev[j]+1,prev[j-1]+p)}prev=next}return prev[b.length]}
+function updateSuggestions(raw){const plate=normalize(raw),container=$('suggestions'),list=$('suggestionList');list.replaceChildren();
+ if(!knownPlates.length||plate.length<5){container.hidden=true;return}
+ const matches=knownPlates.map(p=>({plate:p,cost:editDistance(p,plate)})).filter(x=>x.cost<=1.5).sort((a,b)=>a.cost-b.cost||a.plate.localeCompare(b.plate)).slice(0,4);
+ if(!matches.length){container.hidden=true;return}container.hidden=false;
+ $('suggestionTitle').textContent='本批次已建檔車號（請人工確認）';
+ for(const m of matches){const b=document.createElement('button');b.type='button';b.textContent=m.plate+(m.cost===0?' ✓':'');b.addEventListener('click',()=>{$('plate').value=m.plate;autoSent=true;status('已選擇車籍候選 '+m.plate+'，請核對實際車牌後按確認送回。');updateSuggestions(m.plate)});list.appendChild(b)}
+}
 // 車籍常見「英文字母-數字」格式：先按字元位置校正容易混淆的 OCR 字元。
 const letterFix={'0':'O','1':'I','2':'Z','5':'S','8':'B','6':'G'};
 const digitFix={'O':'0','Q':'0','D':'0','I':'1','L':'1','Z':'2','S':'5','B':'8','G':'6'};
@@ -98,27 +120,25 @@ function candidates(text){
 }
 function clearEvidence(){lastDetection=null;showDetection(null);observations=[];misses=0;scanCount=0;startedAt=Date.now();$('meterFill').style.width='0%';$('locked').classList.remove('show');$('camera').classList.remove('locked')}
 function vote(plate,confidence){
- const now=Date.now(),fast=mode()==='fast',minConfirm=fast?2:3,maxWindow=fast?4:5;
+ const now=Date.now(),fast=mode()==='fast',required=fast?3:4,maxWindow=fast?5:7;
  observations=observations.filter(x=>now-x.time<=WINDOW_MS);
  observations.push({plate:plate||'',time:now,confidence:Number(confidence)||0});
  if(observations.length>maxWindow)observations.shift();
- const tally={};for(const x of observations)if(x.plate)tally[x.plate]=(tally[x.plate]||0)+1;
- const rank=Object.entries(tally).sort((a,b)=>b[1]-a[1]);const best=rank[0]||['',0];
- const recent=observations.slice(-2);
- const consecutive=recent.length===2&&recent.every(x=>x.plate===best[0])&&best[0];
- const strong=consecutive&&recent.every(x=>x.confidence>=75);
- $('meterFill').style.width=(Math.min(100,best[1]/minConfirm*100))+'%';
- // 快速：兩次連續且高信心才鎖定；信心不足，仍需三次一致。穩定：三次一致。
- const sufficient=fast?(strong&&best[1]>=2 || best[1]>=3&&consecutive):best[1]>=3&&consecutive;
- if(sufficient&&best[1]-(rank[1]?.[1]||0)>=1&&now-startedAt>=350){lock(best[0]);return}
- status(best[1]?`辨識核對中：${best[1]}/${minConfirm}${fast&&best[1]===2&&!strong?'（信心不足，繼續確認）':''}`:'辨識中：請將車牌置中、保持穩定。');
+ const tally={};for(const x of observations)if(x.plate){const t=tally[x.plate]||(tally[x.plate]={count:0,conf:0});t.count++;t.conf+=x.confidence}
+ const rank=Object.entries(tally).sort((a,b)=>b[1].count-a[1].count||b[1].conf-a[1].conf),best=rank[0];
+ const bestCount=best?.[1].count||0,runner=rank[1]?.[1].count||0;
+ const lastTwo=observations.slice(-2).every(x=>x.plate===best?.[0]);
+ $('meterFill').style.width=Math.min(100,bestCount/required*100)+'%';
+ const avg=best?best[1].conf/bestCount:0;
+ // 多影格一致、與其他候選拉開差距、且平均 OCR 信心達標，才允許暫停掃描。
+ if(best&&bestCount>=required&&bestCount-runner>=2&&lastTwo&&avg>=(fast?58:65)&&now-startedAt>=700){lock(best[0]);return}
+ status(bestCount?`正在核對車號：${bestCount}/${required} 次一致；平均信心 ${Math.round(avg)}%。`:'掃描中：請將車牌靠近中央並保持穩定。');
 }
 function lock(plate){
  locked=true;active=false;clearTimeout(timer);
- $('plate').value=plate;
- $('locked').textContent='✓ 已鎖定：'+plate;$('locked').classList.add('show');$('camera').classList.add('locked');
- $('meterFill').style.width='100%';status('辨識已暫停。請核對車號，若不正確按「重新掃描」或手動修正。');buttons();
- if(bridgeAllowed){autoSent=false;setTimeout(()=>{if(locked&&!autoSent&&normalize($('plate').value)===plate){autoSent=transmitPlate()}},900)}
+ $('plate').value=plate;updateSuggestions(plate);
+ $('locked').textContent='✓ 候選車號：'+plate;$('locked').classList.add('show');$('camera').classList.add('locked');
+ $('meterFill').style.width='100%';status('已暫停辨識。請核對車牌及車籍候選，再按「確認並送回」。');buttons();
 }
 // 先以整個相機畫面偵測車牌矩形，做四點透視校正；若無明確候選框則使用既有中間區域辨識。
 function cvReady(){return !!(window.cv&&typeof cv.imread==='function'&&typeof cv.warpPerspective==='function')}
@@ -222,6 +242,24 @@ function capture(angle=0){
  ctx.drawImage(video,sx,sy,sw,sh,-target*fit/2,-h*fit/2,target*fit,h*fit);
  ctx.restore();ctx.filter='none';return true;
 }
+function checkFrameQuality(source){
+ const c=source.getContext('2d',{willReadFrequently:true}),w=source.width,h=source.height;
+ if(w<100||h<35)return {ok:false,reason:'車牌影像太小'};
+ const step=Math.max(4,Math.floor(w/140)),pix=c.getImageData(0,0,w,h).data;
+ let n=0,sum=0,sumSq=0,grad=0,gn=0;
+ for(let y=step;y<h-step;y+=step)for(let x=step;x<w-step;x+=step){
+  const i=(y*w+x)*4,rr=pix[i],gg=pix[i+1],bb=pix[i+2],v=(rr*3+gg*6+bb)/10;
+  n++;sum+=v;sumSq+=v*v;
+  const j=(y*w+x+step)*4,k=((y+step)*w+x)*4;
+  const vx=(pix[j]*3+pix[j+1]*6+pix[j+2])/10,vy=(pix[k]*3+pix[k+1]*6+pix[k+2])/10;
+  grad+=Math.abs(v-vx)+Math.abs(v-vy);gn+=2;
+ }
+ const avg=sum/Math.max(1,n),variance=sumSq/Math.max(1,n)-avg*avg,sharpness=grad/Math.max(1,gn);
+ if(avg<42)return {ok:false,reason:'畫面過暗，請增加照明'};
+ if(avg>232)return {ok:false,reason:'反光過強，請調整手機角度'};
+ if(variance<170||sharpness<5.0)return {ok:false,reason:'影像對比不足或晃動，請穩住手機'};
+ return {ok:true,reason:'影像品質良好'};
+}
 function selectAngles(){
  if(misses<2)return [0];const cycles=[0,-9,9,-18,18];return [cycles[scanCount%cycles.length]];
 }
@@ -261,7 +299,11 @@ async function scan(id){
    if(cvReady() && scanCount%2===1)found=detectPlate();
    else if(lastDetection && cvReady() && scanCount%2===0)found=detectPlate();
    if(!found){showDetection(null);lastDetection=null;if(!capture(selectAngles()[0]))return}
-   const out=await worker.recognize(found?plateCanvas:canvas);
+   const input=found?plateCanvas:canvas;
+   const q=checkFrameQuality(input);$('quality').textContent=q.reason;$('quality').classList.toggle('bad',!q.ok);
+   // 每幾張允許一次保守的低品質補測，避免逆光場景永久無法辨識。
+   if(!q.ok&&++qualitySkips%4!==0){vote('',0);return}
+   const out=await worker.recognize(input);
    if(id===session&&active&&!locked){
     const ps=candidates(out?.data?.text||'');
     misses=ps.length===1?Math.max(0,misses-1):Math.min(50,misses+1);
@@ -321,7 +363,7 @@ async function start(){
   if(!window.Tesseract)throw Error('無法載入 OCR 元件，請確認網路。');
   if(!worker){worker=await ocrPromiseLocal;}
   if(id!==session)return;
-  clearEvidence();active=true;locked=false;status('開始掃描：請對準車牌，保持畫面穩定。');scan(id);
+  clearEvidence();qualitySkips=0;active=true;locked=false;requestKnownPlates();status('開始掃描：請對準車牌，保持畫面穩定。');scan(id);
  }catch(e){halt();status('相機或 OCR 啟動失敗：'+explain(e))}
 }
 $('mode').addEventListener('change',()=>{clearEvidence();if(locked){locked=false;active=true;session++;scan(session)}status(mode()==='fast'?'快速模式：高信心連續兩次即可鎖定。':'穩定模式：需至少三次一致才鎖定。')});
@@ -332,7 +374,7 @@ $('resume').addEventListener('click',()=>{
  session++;clearTimeout(timer);clearEvidence();locked=false;active=true;
  status('重新辨識中：請將車牌置中。');buttons();scan(session);
 });
-$('plate').addEventListener('input',()=>{autoSent=true;if(locked)status('已手動修改車號，請按「確認並送回檢查系統」或複製車號。')});
+$('plate').addEventListener('input',()=>{updateSuggestions($('plate').value);autoSent=true;if(locked)status('已手動修改車號，請按「確認並送回檢查系統」或複製車號。')});
 $('copy').addEventListener('click',async()=>{
  const p=normalize($('plate').value);if(!p){status('請先辨識或手動輸入車號。');return}
  $('plate').value=p;
